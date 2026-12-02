@@ -52,8 +52,11 @@ try {
             break;
 
         case 'assignments-create':
-            $controller = new \App\Controllers\HomeController();
-            $controller->formAddAssignment();
+            if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+                (new \App\Controllers\FormController())->addAssignment();
+            } else {
+                (new \App\Controllers\FormController())->formAddAssignment();
+            }
             break;
 
         default:

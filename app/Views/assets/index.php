@@ -1,5 +1,10 @@
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
 
+    <?php if (!empty($_SESSION['flash_success'])): ?>
+        <div class="bg-emerald-50 border border-emerald-200 text-emerald-800"><?= e($_SESSION['flash_success']) ?></div>
+        <?php unset($_SESSION['flash_success']); ?>
+    <?php endif; ?>
+
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
             <div class="text-xs font-semibold uppercase tracking-wider text-brand-600">Référentiel Matériel
