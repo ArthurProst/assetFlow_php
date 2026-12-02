@@ -9,7 +9,7 @@ use PDOException;
 use App\Models\Assignment;
 use App\Models\Asset;
 use RuntimeException;
-use DateTimeImmutable;
+use App\Services\AssignmentValidator;
 
 class FormController extends BaseController
 {
@@ -41,32 +41,14 @@ class FormController extends BaseController
     public function addAssignment(): void
     {
 
-        $userId  = filter_input(INPUT_POST, 'selectUser', FILTER_VALIDATE_INT);
-        $assetId = filter_input(INPUT_POST, 'selectAsset', FILTER_VALIDATE_INT);
-        $debut   = (string) ($_POST['dateAjout'] ?? '');
-        $fin     = (string) ($_POST['dateFinPrevue'] ?? '');
-
-        $errors = [];
-        $d1 = DateTimeImmutable::createFromFormat('!Y-m-d', $debut);
-        $d2 = DateTimeImmutable::createFromFormat('!Y-m-d', $fin);
-
-        if (!$userId) {
-            $errors[] = 'Collaborateur invalide.';
-        }
-        if (!$assetId) {
-            $errors[] = 'Équipement invalide.';
-        }
-        if (!$d1 || $d1->format('Y-m-d') !== $debut) {
-            $errors[] = 'Date de début invalide.';
-        }
-        if (!$d2 || $d2->format('Y-m-d') !== $fin) {
-            $errors[] = 'Date de fin invalide.';
-        }
-        if ($d1 && $d2 && $d2 < $d1) {
-            $errors[] = 'La date de fin doit être postérieure à la date de début.';
-        }
+        $errors = (new AssignmentValidator())->validate($_POST);
 
         if (!$errors) {
+            $userId  = (int) $_POST['selectUser'];
+            $assetId = (int) $_POST['selectAsset'];
+            $debut   = (string) $_POST['dateAjout'];
+            $fin     = (string) $_POST['dateFinPrevue'];
+
             try {
                 $model = new Assignment();
                 if (!$model->userExists($userId)) {
@@ -80,6 +62,7 @@ class FormController extends BaseController
                 $errors[] = $e->getMessage();
             }
         }
+
 
         $assetModel = new Asset();
         $this->render('formAddAssignment/index', [

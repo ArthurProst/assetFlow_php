@@ -127,6 +127,23 @@ mysql -u root -p assetflow_db < sql/migrations/01_example_add_field.sql
 
 ---
 
+## Tests
+
+Depuis la racine du projet (PHP 8.1+, aucune dépendance) :
+
+```bash
+# Tests unitaires (sans serveur ni BDD)
+php tests/unit/AssignmentValidatorTest.php
+
+# Tests fonctionnels (serveur lancé + base importée)
+mysql -u root -p < sql/00_init_schema.sql
+php -S localhost:8000 -t public          # terminal 1
+php tests/functional/AssignmentHttpTest.php   # terminal 2
+```
+
+Chaque test affiche `[OK]` ou `[KO]`. Les tests fonctionnels modifient la base : réimporter `sql/00_init_schema.sql` avant chaque nouvelle exécution.
+
+---
 ## Licence & Paternité
 Support pédagogique conçu pour les ateliers de professionnalisation **BTS SIO (Services Informatiques aux Organisations) - Option SLAM (Solutions Logicielles et Applications Métiers)**. Libre d'usage et d'adaptation pédagogique.
 
